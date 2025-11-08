@@ -4,9 +4,22 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.function.Function;
 
 @Service
 public class UserMapper {
+
+
+    public UserResponse toUserResponse (User user) {
+        return UserResponse.builder()
+                .id(user.getId())
+                .firstname(user.getFirstName())
+                .lastname(user.getLastName())
+                .email(user.getEmail())
+                .isOnline(user.isOnline())
+                .lastSeen(user.getLastSeen())
+                .build();
+    };
 
     public User fromTokenAttributes(Map<String, Object> attributes) {
         User user = new User();
