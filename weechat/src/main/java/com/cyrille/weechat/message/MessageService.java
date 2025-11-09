@@ -3,6 +3,10 @@ package com.cyrille.weechat.message;
 import com.cyrille.weechat.chat.Chat;
 import com.cyrille.weechat.chat.ChatRepository;
 import com.cyrille.weechat.file.FileService;
+import com.cyrille.weechat.file.FileUtils;
+import com.cyrille.weechat.notification.Notification;
+import com.cyrille.weechat.notification.NotificationService;
+import com.cyrille.weechat.notification.NotificationType;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -19,6 +23,7 @@ public class MessageService {
     private final ChatRepository chatRepository;
     private final MessageMapper mapper;
     private final FileService fileService;
+    private  final NotificationService notificationService;
 
     public void saveMessage(MessageRequest messageRequest) {
        Chat chat = chatRepository.findById(messageRequest.getChatId())
@@ -33,7 +38,16 @@ public class MessageService {
        message.setState(MessageState.SENT);
 
        messageRepository.save(message);
-       // todo notification
+       Notification notification = Notification.builder()
+               .chatId(chat.getId())
+               .messageType(messageRequest.getType())
+               .content(messageRequest.getContent())
+               .senderId(messageRequest.getSenderId())
+               .recipientId(messageRequest.getRecipientId())
+               .type(NotificationType.MESSAGE)
+               .chatName(chat.getChatName(message.getSenderId()))
+               .build();
+       notificationService.sendNotification(message.getRecipientId(), notification);
     }
 
     public List<MessageResponse> findChatMessages(String chatId){
@@ -51,10 +65,16 @@ public class MessageService {
 
         messageRepository.setMessagesToSeenByChat(chatId, MessageState.SEEN);
 
-        // todo notification
+        Notification notification = Notification.builder()
+                .chatId(chat.getId())
+                .senderId(getSenderId(chat, authentication))
+                .recipientId(recipientId)
+                .type(NotificationType.SEEN)
+                .build();
+        notificationService.sendNotification(recipientId, notification);
     }
 
-    public void uploadMedia (String chatId, MultipartFile file, Authentication authentication) {
+    public void uploadMediaMessage (String chatId, MultipartFile file, Authentication authentication) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(()-> new EntityNotFoundException("Chat not found"));
 
         final String senderId = getSenderId(chat, authentication);
@@ -68,10 +88,18 @@ public class MessageService {
         message.setType(MessageType.IMAGE);
         message.setState(MessageState.SENT);
         message.setMediaFilePath(filePath);
-
         messageRepository.save(message);
 
-        // todo notification
+        Notification notification = Notification.builder()
+                .chatId(chat.getId())
+                .type(NotificationType.IMAGE)
+                .messageType(MessageType.IMAGE)
+                .senderId(senderId)
+                .recipientId(recipientId)
+                .media(FileUtils.readFileFromLocation(filePath))
+                .build();
+        notificationService.sendNotification(recipientId, notification);
+
     }
 
     private String getSenderId(Chat chat, Authentication authentication) {
