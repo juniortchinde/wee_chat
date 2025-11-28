@@ -40,7 +40,7 @@
         "operationId": "setMessagesToSeen",
         "parameters": [
           {
-            "name": "chatId",
+            "name": "chat-id",
             "in": "query",
             "required": true,
             "schema": {
@@ -357,8 +357,8 @@
         "bearerFormat": "JWT",
         "flows": {
           "password": {
-            "authorizationUrl": "http://localhost:9080/realms/master/protocol/openid-connect/auth",
-            "tokenUrl": "http://localhost:9080/realms/master/protocol/openid-connect/token",
+            "authorizationUrl": "http://localhost:9090/realms/master/protocol/openid-connect/auth",
+            "tokenUrl": "http://localhost:9090/realms/master/protocol/openid-connect/token",
             "scopes": {
 
             }

@@ -18,7 +18,7 @@ import java.util.List;
 @Tag(name = "User")
 public class UserController {
 
-    private UserService userService;
+    private final UserService userService;
 
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers(Authentication authentication) {

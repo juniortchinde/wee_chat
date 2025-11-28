@@ -9,13 +9,13 @@ import { RequestBuilder } from '../../request-builder';
 
 
 export interface SetMessagesToSeen$Params {
-  chatId: string;
+  'chat-id': string;
 }
 
 export function setMessagesToSeen(http: HttpClient, rootUrl: string, params: SetMessagesToSeen$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, setMessagesToSeen.PATH, 'patch');
   if (params) {
-    rb.query('chatId', params.chatId, {});
+    rb.query('chat-id', params['chat-id'], {});
   }
 
   return http.request(

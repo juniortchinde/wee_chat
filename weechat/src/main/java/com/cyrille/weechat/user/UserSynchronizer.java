@@ -23,7 +23,7 @@ public class UserSynchronizer {
             log.info("synchronizing user with email {}", userEmail);
             Optional<User> optionalUser= userRepository.findByEmail(userEmail);
             User user = userMapper.fromTokenAttributes(token.getClaims());
-
+            userRepository.save(user);
             optionalUser.ifPresent(value -> user.setId(optionalUser.get().getId()));
         });
     }

@@ -36,7 +36,7 @@ public class MessageController {
 
     @PatchMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void setMessagesToSeen(@RequestParam String chatId, Authentication authentication) {
+    public void setMessagesToSeen(@RequestParam("chat-id")  String chatId, Authentication authentication) {
         messageService.setMesssagesToSeen(chatId, authentication);
     }
 

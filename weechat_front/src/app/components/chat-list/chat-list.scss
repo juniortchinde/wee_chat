@@ -1,0 +1,32 @@
+.chat-list{
+  > div {
+    cursor: pointer;
+    &:hover {
+      background-color: #f2f1f1;
+    }
+  }
+}
+
+.border-bottom-gray {
+  border-bottom: solid 1px #ccc;
+}
+
+.msg-date {
+  font-size: 0.7rem;
+  &.unread {
+    color: #2280c7;
+    font-weight: 500;
+  }
+}
+
+.unread-msg-badge {
+  background: #2280c7;
+  color: #fff;
+  height: 20px;
+  width: 20px;
+  border-radius: 0.8rem;
+  font-weight: 400;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
