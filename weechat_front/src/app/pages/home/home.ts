@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {ChatResponse} from '../../services/models/chat-response';
 import {ChatService, MessagesService} from "../../services/services"
 import ChatList from '../../components/chat-list/chat-list';
@@ -14,6 +14,7 @@ import SockJS from 'sockjs-client';
 import {Client} from 'stompjs';
 import {Notification} from './notification';
 
+
 @Component({
   selector: 'app-home',
   imports: [
@@ -26,13 +27,14 @@ import {Notification} from './notification';
   styleUrl: './home.scss',
 })
 
-export class Home implements OnInit, OnDestroy{
+export class Home implements OnInit, OnDestroy, AfterViewChecked{
   chats: Array<ChatResponse> = [];
   selectedChat : ChatResponse = {};
   chatMessages: Array<MessageResponse> = [];
   showEmogis: boolean = false;
   messageContent: string =  "";
   socketClient: any = null;
+  @ViewChild('scrollableDiv') scrollableDiv! : ElementRef<HTMLDivElement>;
   private notificationSubscription: any;
 
   ngOnInit(): void {
@@ -95,12 +97,40 @@ export class Home implements OnInit, OnDestroy{
   }
 
   protected uploadMedia(target: EventTarget | null) {
-
+    const file = this.extractFileFromTarget(target);
+    if(file !== null) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (reader.result){
+          const mediaLine = reader.result.toString().split(',')[1];
+          this.messagesService.uploadMessage({
+            'chat-id': this.selectedChat.id as string,
+            body: {
+              file: file
+            }
+          }).then(() => {
+            const message : MessageResponse =  {
+              senderId : this.getSenderId(),
+              recipientId : this.getRecipientId(),
+              content: 'Attachment',
+              type: "IMAGE",
+              state: "SENT",
+              media: [mediaLine],
+              createdAt: new Date().toString()
+            };
+            this.chatMessages.push(message);
+          })
+        }
+      }
+      reader.readAsDataURL(file);
+    }
   }
 
   protected onSelectEmojis(emojiSelected: any) {
     const emoji: EmojiData = emojiSelected.emoji
-    this.messageContent += emoji
+    if (emoji && emoji.native) {
+      this.messageContent += emoji.native;
+    }
   }
 
   protected keyDown(event: KeyboardEvent) {
@@ -201,6 +231,12 @@ export class Home implements OnInit, OnDestroy{
           this.chatMessages.forEach(m => m.state = "SEEN");
           break;
       }
+      this.chats = this.chats.sort((c1, c2) => {
+        const date1 = new Date (c1.lastMessageTime as string).getTime();
+        const date2 = new Date (c2.lastMessageTime as string).getTime();
+        return date2 - date1
+
+      } )
     }
     else {
       const destChat  = this.chats.find(c => c.id === notification.chatId);
@@ -227,5 +263,24 @@ export class Home implements OnInit, OnDestroy{
         this.chats.unshift(newChat)
       }
     }
+  }
+
+  private extractFileFromTarget(target: EventTarget | null): File | null{
+    const htmlInputTarget = target as HTMLInputElement;
+    if(target === null || htmlInputTarget.files === null){
+      return null
+    }
+    return htmlInputTarget.files[0];
+  }
+
+  ngAfterViewChecked(): void {
+    this. scrollBottom();
+  }
+
+  private scrollBottom() {
+     if(this.scrollableDiv) {
+       const div = this.scrollableDiv.nativeElement;
+       div.scrollTop = div.scrollHeight;
+     }
   }
 }

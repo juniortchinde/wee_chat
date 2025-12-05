@@ -25,10 +25,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
         )
 
 )
-public class WeechatApiApplication {
 
+public class WeechatApiApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(WeechatApiApplication.class, args);
 	}
-
 }

@@ -28,6 +28,7 @@ import static jakarta.persistence.GenerationType.UUID;
             query = "SELECT DISTINCT c FROM Chat c WHERE c.sender.id = :senderId OR c.recipient.id = :senderId ORDER BY createdDate DESC")
 @NamedQuery(name = ChatConstants.FIND_CHAT_BY_SENDER_ID_AND_RECIPIENT,
             query = "SELECT DISTINCT c FROM Chat c WHERE (c.sender.id = :senderId AND c.recipient.id = :recipientId) OR (c.sender.id = :recipientId AND c.recipient.id = :senderId)")
+
 public class Chat extends BaseAuditingEntity {
 
     @Id
@@ -52,6 +53,14 @@ public class Chat extends BaseAuditingEntity {
         }
         return recipient.getFirstName() + " " + recipient.getLastName();
     }
+    @Transient
+    public String getTargetChatName (final String senderId) {
+        if(sender.getId().equals(senderId)) {
+            return sender.getFirstName() + " " + sender.getLastName();
+        }
+        return recipient.getFirstName() + " " + recipient.getLastName();
+    }
+
 
     @Transient
     public long getUnreadMessages(final String senderId) {

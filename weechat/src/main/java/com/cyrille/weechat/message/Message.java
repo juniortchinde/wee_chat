@@ -21,6 +21,8 @@ import java.awt.*;
             query = "SELECT m FROM Message m WHERE m.chat.id = :chatId ORDER BY m.createdDate")
 @NamedQuery(name = MessageConstants.SET_MESSAGES_TO_SEEN_BY_CHAT,
             query = "UPDATE Message SET state = :newState WHERE chat.id =:chatId")
+@NamedQuery(name = MessageConstants.COUNT_MESSAGES_BY_CHAT_AND_SENDER_ID,
+        query = "SELECT COUNT(m.id) FROM Message m WHERE m.chat.id = :chatId AND m.senderId = :senderId")
 public class Message extends BaseAuditingEntity {
     @Id
     @SequenceGenerator(name = "msg_seq", sequenceName ="msg_seq", allocationSize = 1)
@@ -40,5 +42,4 @@ public class Message extends BaseAuditingEntity {
     @Column(name = "recipient_id", nullable = false)
     private String recipientId;
     private String mediaFilePath;
-
 }

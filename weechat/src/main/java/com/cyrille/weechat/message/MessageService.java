@@ -45,7 +45,7 @@ public class MessageService {
                .senderId(messageRequest.getSenderId())
                .recipientId(messageRequest.getRecipientId())
                .type(NotificationType.MESSAGE)
-               .chatName(chat.getChatName(message.getSenderId()))
+               .chatName(chat.getTargetChatName(message.getSenderId()))
                .build();
        notificationService.sendNotification(message.getRecipientId(), notification);
     }
@@ -89,6 +89,7 @@ public class MessageService {
         message.setState(MessageState.SENT);
         message.setMediaFilePath(filePath);
         messageRepository.save(message);
+        int newScore = messageRepository.countByChatIdAndSenderId(chatId, senderId);
 
         Notification notification = Notification.builder()
                 .chatId(chat.getId())
@@ -97,6 +98,7 @@ public class MessageService {
                 .senderId(senderId)
                 .recipientId(recipientId)
                 .media(FileUtils.readFileFromLocation(filePath))
+                .score(newScore)
                 .build();
         notificationService.sendNotification(recipientId, notification);
 

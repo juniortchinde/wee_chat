@@ -68,9 +68,7 @@ public class SecurityConfig {
                 "OPTIONS",
                 "PATCH"
         ));
-
         source.registerCorsConfiguration("/**", config);
-
         return new CorsFilter(source);
     }
 
